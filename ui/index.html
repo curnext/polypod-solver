@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyPod Migration Solver</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="main-content">
+            <!-- Left Panel: Tabs and Controls -->
+            <div class="left-panel">
+                <!-- Tab Navigation -->
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="solver">PolyPod Solver</button>
+                    <button class="tab-button" data-tab="settings">Settings</button>
+                </div>
+
+                <!-- Tab 1: PolyPod Solver -->
+                <div id="tab-solver" class="tab-content active">
+                    <div class="section">
+                        <div class="section-title">Parameters</div>
+
+                        <div class="control-group">
+                            <label>S = <span class="value" id="S-value">2560</span> (System Capacity)</label>
+                            <div class="slider-container">
+                                <button class="slider-btn" data-slider="S" data-action="dec">−</button>
+                                <input type="range" id="S" min="100" max="5000" value="2560" step="50">
+                                <button class="slider-btn" data-slider="S" data-action="inc">+</button>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label>b1 = <span class="value" id="b1-value">75</span> (V1 Base Overhead)</label>
+                            <div class="slider-container">
+                                <button class="slider-btn" data-slider="b1" data-action="dec">−</button>
+                                <input type="range" id="b1" min="0" max="100" value="75" step="5">
+                                <button class="slider-btn" data-slider="b1" data-action="inc">+</button>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label>u1 = <span class="value" id="u1-value">64</span> (V1 Cost/Tenant)</label>
+                            <div class="slider-container">
+                                <button class="slider-btn" data-slider="u1" data-action="dec">−</button>
+                                <input type="range" id="u1" min="10" max="200" value="64" step="5">
+                                <button class="slider-btn" data-slider="u1" data-action="inc">+</button>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label>b2 = <span class="value" id="b2-value">100</span> (V2 Base Overhead)</label>
+                            <div class="slider-container">
+                                <button class="slider-btn" data-slider="b2" data-action="dec">−</button>
+                                <input type="range" id="b2" min="0" max="100" value="100" step="5">
+                                <button class="slider-btn" data-slider="b2" data-action="inc">+</button>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label>u2 = <span class="value" id="u2-value">85</span> (V2 Cost/Tenant)</label>
+                            <div class="slider-container">
+                                <button class="slider-btn" data-slider="u2" data-action="dec">−</button>
+                                <input type="range" id="u2" min="10" max="200" value="85" step="5">
+                                <button class="slider-btn" data-slider="u2" data-action="inc">+</button>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label>T = <span class="value" id="T-value">17</span> (Number of Tenants)</label>
+                            <div class="slider-container">
+                                <button class="slider-btn" data-slider="T" data-action="dec">−</button>
+                                <input type="range" id="T" min="1" max="50" value="17" step="1">
+                                <button class="slider-btn" data-slider="T" data-action="inc">+</button>
+                            </div>
+                        </div>
+                        <div class="mode-buttons" style="margin-bottom: 12px;">
+                            <button class="mode-btn active" data-mode="recreate">Recreate</button>
+                            <button class="mode-btn" data-mode="inplace">InPlace</button>
+                        </div>
+
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Find Maximum T</div>
+                        <div class="control-group">
+                            <label>Max Steps = <span class="value" id="max-steps-value">Any</span></label>
+                            <div class="slider-container">
+                                <button class="slider-btn" data-slider="max-steps" data-action="dec">−</button>
+                                <input type="range" id="max-steps" min="1" max="50" value="50" step="1">
+                                <button class="slider-btn" data-slider="max-steps" data-action="inc">+</button>
+                            </div>
+                        </div>
+                        <div class="buttons">
+                            <button class="btn-primary" id="btn-find-max-t">Find Maximum T</button>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Solution Explorer</div>
+
+                        <div class="control-group">
+                            <label>Search Strategy</label>
+                            <select id="search-strategy">
+                                <option value="bfs">BFS (Shortest First)</option>
+                                <option value="dfs-max">DFS (Maximize Migration Group)</option>
+                                <option value="dfs-min">DFS (Minimize Migration Group)</option>
+                            </select>
+                        </div>
+
+                        <div class="buttons" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <button class="btn-secondary" id="btn-reset-iterator">Clear & Reset</button>
+                            <button class="btn-primary" id="btn-next-solution">Find Next</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Settings -->
+                <div id="tab-settings" class="tab-content">
+                    <div class="section">
+                        <div class="section-title">Slider Ranges : MIN / MAX / STEP</div>
+
+                        <div class="control-group">
+                            <label>S Range</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;">
+                                <input type="number" id="S-min" value="100" placeholder="Min">
+                                <input type="number" id="S-max" value="5000" placeholder="Max">
+                                <input type="number" id="S-step" value="50" placeholder="Step">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label>T Range</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;">
+                                <input type="number" id="T-min" value="1" placeholder="Min">
+                                <input type="number" id="T-max" value="50" placeholder="Max">
+                                <input type="number" id="T-step" value="1" placeholder="Step">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label>b1 Range</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;">
+                                <input type="number" id="b1-min" value="0" placeholder="Min">
+                                <input type="number" id="b1-max" value="100" placeholder="Max">
+                                <input type="number" id="b1-step" value="5" placeholder="Step">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label>u1 Range</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;">
+                                <input type="number" id="u1-min" value="10" placeholder="Min">
+                                <input type="number" id="u1-max" value="200" placeholder="Max">
+                                <input type="number" id="u1-step" value="5" placeholder="Step">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label>b2 Range</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;">
+                                <input type="number" id="b2-min" value="0" placeholder="Min">
+                                <input type="number" id="b2-max" value="100" placeholder="Max">
+                                <input type="number" id="b2-step" value="5" placeholder="Step">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label>u2 Range</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;">
+                                <input type="number" id="u2-min" value="10" placeholder="Min">
+                                <input type="number" id="u2-max" value="200" placeholder="Max">
+                                <input type="number" id="u2-step" value="5" placeholder="Step">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="buttons">
+                            <button class="btn-primary" id="btn-apply-settings">Apply Settings</button>
+                            <button class="btn-secondary" id="btn-reset-settings">Reset to Defaults</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Matrix and Results -->
+            <div class="right-panel">
+                <!-- Matrix Display with Tabs -->
+                <div class="section">
+                    <div class="section-title-with-tabs">
+                        <span class="section-title-text">Migration Matrix</span>
+                        <div class="matrix-tabs-inline">
+                            <button class="matrix-tab-button active" data-matrix-tab="visual">Visual</button>
+                            <button class="matrix-tab-button" data-matrix-tab="text">Text</button>
+                            <button class="matrix-tab-button" data-matrix-tab="about">About</button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Matrix -->
+                    <div id="matrix-tab-visual" class="matrix-tab-content active">
+                        <div id="matrix-visual-display" class="matrix-visual"></div>
+                    </div>
+
+                    <!-- Text Matrix -->
+                    <div id="matrix-tab-text" class="matrix-tab-content">
+                        <div class="matrix" id="matrix-display">Matrix will appear here</div>
+                    </div>
+
+                    <!-- About Tab -->
+                    <div id="matrix-tab-about" class="matrix-tab-content">
+                        <div class="about-content" style="font-size: 0.9em; line-height: 1.6; color: #334155;">
+                            <p style="margin-bottom: 12px;">
+                                <strong>Paper:</strong> "Flexible Migration in Blue-Green Deployments within a Fixed
+                                Cost"
+                            </p>
+                            <p style="margin-bottom: 12px;">
+                                <strong>Problem:</strong> Optimizing the migration of <em>T</em> tenants from an old
+                                version (Blue) to a new version (Green) under a fixed total capacity. The goal is to
+                                find valid migration schedules that respect resource constraints at every step.
+                            </p>
+                            <p style="margin-bottom: 12px;">
+                                <strong>Solution:</strong> The PolyPod solver implements two strategies:
+                            <ul style="margin-left: 20px; list-style-type: disc; margin-bottom: 8px;">
+                                <li><strong>In-Place (s=1):</strong> Efficient resource swapping without restarts.</li>
+                                <li><strong>Recreate (s=2):</strong> Rolling upgrades with higher surge costs.</li>
+                            </ul>
+                            </p>
+                            <div
+                                style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 12px;">
+                                <div style="display: flex; align-items: center;">
+                                    <span style="color: #64748b; font-weight: 600; min-width: 60px;">Paper:</span>
+                                    <a href="https://dl.acm.org/doi/10.1145/3429885.3429963" target="_blank"
+                                        style="color: #0d9488; text-decoration: none; font-weight: 500;">Flexible
+                                        Migration in Blue-Green Deployments</a>
+                                </div>
+                                <div style="display: flex; align-items: center;">
+                                    <span style="color: #64748b; font-weight: 600; min-width: 60px;">Code:</span>
+                                    <a href="https://github.com/curnext/polypod-solver.git" target="_blank"
+                                        style="color: #0d9488; text-decoration: none; font-weight: 500;">github.com/curnext/polypod-solver</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="section">
+                    <div class="section-title">Results</div>
+                    <div class="results-section">
+                        <div class="result-box">
+                            <div class="result-label">Maximum T</div>
+                            <div class="result-value" id="result-max-t">Click "Find Maximum T" to calculate</div>
+                        </div>
+
+                        <div class="result-box">
+                            <div class="result-label" id="result-solutions-label">Solutions (0 found)</div>
+                            <div class="result-value" id="result-solutions-list"
+                                style="white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 0.9em; max-height: 300px; overflow-y: auto;">
+                                No solutions yet. Click "Find Next" to start.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/polypod.js"></script>
+    <script src="js/ui.js"></script>
+</body>
+
+</html>

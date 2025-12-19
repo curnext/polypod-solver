@@ -13,8 +13,8 @@ class get_pybind_include(object):
 
 ext_modules = [
     Extension(
-        'example',
-        ['example.cpp'],
+        'polypod',
+        ['polypod.cpp'],
         include_dirs=[
             get_pybind_include(),
         ],

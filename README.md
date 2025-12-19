@@ -1,99 +1,112 @@
-# pybind11 Demo
+# Flexible Migration in Blue-Green Deployments within a Fixed Cost (PolyPod)
 
-This is a simple demonstration of using pybind11 to create Python bindings for C++ code.
+A high-performance C++ solver with Python bindings for optimizing tenant migration in blue-green deployments, based on the research paper [Flexible Migration in Blue-Green Deployments within a Fixed Cost](https://doi.org/10.1145/3429885.3429963).
 
-## Features
+**[>> Live Demo <<](http://polypod-solver.curnext.com)**
 
-This demo includes:
+## 📚 Resources
 
-- **Basic functions**: Simple C++ functions exposed to Python
-  - `add(a, b)`: Adds two integers
-  - `greet(name)`: Returns a greeting string
-  - `range(n)`: Returns a list of integers from 0 to n-1
+- **Paper (PDF)**: [Local Copy](paper/3429885.3429963.pdf)
+- **Paper (Online)**: [ACM Digital Library](https://doi.org/10.1145/3429885.3429963) / [ResearchGate](https://www.researchgate.net/publication/346676831_Flexible_Migration_in_Blue-Green_Deployments_within_a_Fixed_Cost)
 
-- **Class bindings**: A `Calculator` class with methods
-  - Basic arithmetic operations (add, subtract, multiply, divide)
-  - Value retrieval and reset
-  - Exception handling for division by zero
+## 💡 Concepts
 
-## Prerequisites
+This solver implements the "PolyPod" concept, which balances migration flexibility with resource costs. It addresses the problem of migrating $T$ tenants from an old version (Blue) to a new version (Green) under a fixed total capacity $S$.
 
-- Python 3.6 or higher
-- C++ compiler with C++11 support
-  - macOS: Xcode Command Line Tools (`xcode-select --install`)
-  - Linux: g++ or clang
-  - Windows: Visual Studio or MinGW
+### Modes
 
-## Installation
+The solver supports two migration strategies discussed in the paper:
 
-1. Install pybind11:
+1.  **In-Place Migration (`s=1`)**:
+    - Corresponds to **Opt-in No-Restart**.
+    - Resources are dynamically adjusted without restarting the container.
+    - **Efficiency**: Higher. Can typically host more tenants or migrate faster.
+    - **Constraint**: `u2*m <= (u1-u2)*t + (S - (b1 + u1*T + b2))`
+
+2.  **Recreate Migration (`s=2`)**:
+    - Corresponds to **Opt-out / Rolling Upgrade**.
+    - Pods must be restarted (or new ones created) to change resource allocation.
+    - **Efficiency**: Lower. Incurs a higher "surge cost" because both old and new resources might temporarily coexist during the transition.
+    - **Constraint**: `u2*m <= (u1 - 2*u2)*t + (S - (b1 + u1*T + b2))` (simplified approximation)
+
+### Variables
+- **$S$**: Total system capacity (e.g., CPU millicores).
+- **$T$**: Total number of tenants to migrate.
+- **$u_1$**: Unit resource cost per tenant for the old version.
+- **$u_2$**: Unit resource cost per tenant for the new version.
+- **$b_1, b_2$**: Base overhead for old and new versions (optional).
+
+## 🛠 Installation
+
+This project is managed with `uv`.
+
+### Prerequisites
+- Python 3.8+
+- C++ Compiler (GCC/Clang/MSVC) supporting C++11
+- `uv` (Universal Python Package Manager)
+
+### Setup
+
 ```bash
-pip install pybind11
+# 1. Install uv (if not already installed)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 2. Clone the repository
+git clone <your-repo-url>
+cd polypod-solver
+
+# 3. Create environment and install dependencies
+uv venv
+uv pip install -e .
 ```
 
-2. Build and install the module:
-```bash
-pip install .
-```
+## 🚀 Usage
 
-Or for development (editable install):
-```bash
-pip install -e .
-```
-
-## Usage
-
-After installation, you can import and use the module in Python:
+### Quick Start
 
 ```python
-import example
+import polypod
 
-# Use basic functions
-result = example.add(5, 3)
-print(result)  # Output: 8
+# Define System Parameters
+# S=1750 capacity, u1=90 (old cost), u2=65 (new cost)
+params = polypod.PolyPodParameters(S=1750, b1=0, u1=90, b2=0, u2=65)
 
-greeting = example.greet("World")
-print(greeting)  # Output: Hello, World!
+# 1. Create a Solver (Recreate Mode)
+solver = polypod.create_polypod(params, T=10, mode="recreate")
 
-numbers = example.range(5)
-print(numbers)  # Output: [0, 1, 2, 3, 4]
+# 2. Find Shortest Migration Schedule
+solution = solver.find_shortest_solution()
+print(f"Migration Waves: {solution}")
+# Output: e.g., [5, 5] -> Migrate 5 tenants, then another 5.
 
-# Use the Calculator class
-calc = example.Calculator(10)
-calc.add(5)
-calc.multiply(2)
-print(calc.get_value())  # Output: 30.0
+# 3. Iterate All Valid Solutions (BFS)
+solver.bfs_reset()
+while True:
+    sol = solver.bfs_next_solution()
+    if not sol: break
+    print(f"Found solution: {sol}")
 ```
 
-## Testing
+### Advanced Usage: Exploring Capacity
 
-Run the test script to see all features in action:
+Find the maximum number of tenants ($T$) that can be supported given the fixed capacity.
+
+```python
+# Create specific solver type directly
+solver = polypod.InPlacePolyPod(params, T=1)
+
+# Find max T
+schedule = solver.find_maximum_T_with_solution()
+max_tenants = solver.getT()
+
+print(f"Max Tenants: {max_tenants}")
+print(f"Schedule: {schedule}")
+```
+
+## 🧪 Testing
+
+Run the included test script to verify the installation and solver logic:
 
 ```bash
-python test_example.py
+uv run python test_polypod.py
 ```
-
-## Project Structure
-
-```
-.
-├── example.cpp       # C++ source code with pybind11 bindings
-├── setup.py          # Build configuration
-├── test_example.py   # Python test script
-└── README.md         # This file
-```
-
-## Learn More
-
-- [pybind11 Documentation](https://pybind11.readthedocs.io/)
-- [pybind11 GitHub](https://github.com/pybind/pybind11)
-
-## Extending This Demo
-
-You can extend this demo by:
-
-1. Adding more complex C++ classes
-2. Working with NumPy arrays using `pybind11/numpy.h`
-3. Implementing operator overloading
-4. Using inheritance and polymorphism
-5. Adding proper Python type hints with stubs
